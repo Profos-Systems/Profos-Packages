@@ -1,0 +1,29 @@
+pkgname=sudo
+pkgver=1.9.17
+pkgrel=1
+arch=('x86_64')
+source=('https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz')
+md5sums=('dcbf46f739ae06b076e1a11cbb271a10')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}p2"
+
+    ./configure --prefix=/usr \
+	    --libexecdir=/usr/lib \
+	    --with-secure-path \
+	    --with-env-editor \
+	    --docdir=/usr/share/doc/sudo-1.9.17p2 \
+	    --with-passprompt="[sudo] password for %p: "
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}p2"
+
+    make DESTDIR="${pkgdir}" install
+
+}

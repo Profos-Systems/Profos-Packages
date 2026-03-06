@@ -1,0 +1,31 @@
+pkgname=xml-parser
+pkgver=2.47
+pkgrel=1
+arch=('x86_64')
+source=('https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-Parser-2.47.tar.gz')
+md5sums=('89a8e82cfd2ad948b349c0a69c494463')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/XML-Parser-${pkgver}"
+
+    perl Makefile.PL
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/XML-Parser-${pkgver}"
+    make test
+
+}
+
+package(){
+
+    cd "${srcdir}/XML-Parser-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

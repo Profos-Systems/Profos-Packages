@@ -1,0 +1,35 @@
+pkgname=attr
+pkgver=2.5.2
+pkgrel=1
+arch=('x86_64')
+source=('https://download.savannah.gnu.org/releases/attr/attr-2.5.2.tar.gz')
+md5sums=('227043ec2f6ca03c0948df5517f9c927')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --disable-static \
+	    --sysconfdir=/etc \
+	    --docdir=/usr/share/doc/attr-2.5.2
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

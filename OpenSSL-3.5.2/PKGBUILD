@@ -1,0 +1,41 @@
+pkgname=openssl
+pkgver=3.5.2
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/openssl/openssl/releases/download/openssl-3.5.2/openssl-3.5.2.tar.gz')
+md5sums=('890fc59f86fc21b5e4d1c031a698dbde')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./config --prefix=/usr \
+	    --openssldir=/etc/ssl \
+	    --libdir=lib \
+	    shared \
+	    zlib-dynamic
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    HARNESS_JOBS=$(nproc)  make test
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    sed -i '/INSTALL_LIBS/s/libcrypto.a libssl.a//' Makefile
+
+    make MANSUFFIX=ssl DESTDIR="${pkgdir}" install
+
+    mv -v "${pkgdir}"/usr/share/doc/openssl "${pkgdir}"/usr/share/doc/openssl-3.5.2
+
+    cp -vfr doc/* "${pkgdir}"/usr/share/doc/openssl-3.5.2
+}
+

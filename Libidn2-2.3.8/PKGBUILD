@@ -1,0 +1,25 @@
+pkgname=libidn2
+pkgver=2.3.8
+pkgrel=1
+arch=('x86_64')
+source=('https://ftpmirror.gnu.org/libidn/libidn2-2.3.8.tar.gz')
+md5sums=('a8e113e040d57a523684e141970eea7a')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --disable-static
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

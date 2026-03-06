@@ -1,0 +1,32 @@
+pkgname=zstd
+pkgver=1.5.7
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz')
+md5sums=('780fc1896922b1bc52a4e90980cdda48')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make -j$(nproc) prefix=/usr
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" prefix=/usr install
+
+    rm -v "${pkgdir}"/usr/lib/libzstd.a
+
+}

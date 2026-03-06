@@ -1,0 +1,29 @@
+pkgname=linux-api-headers
+pkgver=6.16.1
+pkgrel=1
+arch=('x86_64')
+source=('https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.16.1.tar.xz')
+md5sums=('32d45755e4b39d06e9be58f6817445ee')
+groups=('core-dev')
+build(){
+
+    cd "${srcdir}/linux-${pkgver}"
+
+    make -j$(nproc) mrproper
+
+	make headers
+
+	find usr/include -type f ! -name '*.h' -delete
+
+
+}
+
+package(){
+
+    cd "${srcdir}/linux-${pkgver}"
+
+	mkdir -pv "${pkgdir}"/usr/include
+
+	cp -rv usr/include "${pkgdir}"/usr
+
+}

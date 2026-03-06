@@ -1,0 +1,22 @@
+pkgname=meson
+pkgver=1.8.3
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/mesonbuild/meson/releases/download/1.8.3/meson-1.8.3.tar.gz')
+md5sums=('08221d2f515e759686f666ff6409a903')
+groups=('base')
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    local site_packages=$(python3 -c "import site; print(site.getsitepackages()[0])")
+    mkdir -pv "${pkgdir}${site_packages}"
+
+    cp -r mesonbuild "${pkgdir}${site_packages}/"
+
+    mkdir -pv "${pkgdir}"/usr/bin
+
+    install -m755 meson.py "${pkgdir}/usr/bin/meson"
+
+}

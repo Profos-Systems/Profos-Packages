@@ -1,0 +1,50 @@
+pkgname=e2fsprogs
+pkgver=1.47.3
+pkgrel=1
+arch=('x86_64')
+source=('https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.3/e2fsprogs-1.47.3.tar.gz')
+md5sums=('113d7a7ee0710d2a670a44692a35fd2e')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    mkdir -pv build
+    cd build
+
+    ../configure --prefix=/usr \
+	    --sysconfdir=/etc \
+	    --enable-elf-shlibs \
+	    --disable-libblkid \
+	    --disable-libuuid \
+	    --disable-uuidd \
+	    --disable-fsck
+
+    make -j$(nproc)
+    }
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}/build"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}/build"
+
+    make DESTDIR="${pkgdir}" install
+
+    rm -fv "${pkgdir}"/usr/lib/{libcom_err,libe2p,libext2fs,libss}.a
+
+    gunzip -v "${pkgdir}"/usr/share/info/libext2fs.info.gz
+    install-info --dir-file="${pkgdir}"/usr/share/info/dir "${pkgdir}"/usr/share/info/libext2fs.info
+
+    makeinfo -o      doc/com_err.info ../lib/et/com_err.texinfo
+    install -v -m644 doc/com_err.info "${pkgdir}"/usr/share/info
+    install-info --dir-file="${pkgdir}"/usr/share/info/dir "${pkgdir}"/usr/share/info/com_err.info
+
+    sed 's/metadata_csum_seed,//' -i "${pkgdir}"/etc/mke2fs.conf
+}

@@ -1,0 +1,18 @@
+pkgname=python-wheel
+pkgver=0.46.1
+pkgrel=1
+arch=('x86_64')
+source=('https://pypi.org/packages/source/w/wheel/wheel-0.46.1.tar.gz')
+md5sums=('65e09ee84af36821e3b1e9564aa91bd5')
+groups=('base')
+
+package(){
+
+    cd "${srcdir}/wheel-${pkgver}"
+
+    local site_packages=$(python3 -c "import site; print(site.getsitepackages()[0])")
+    install -d "${pkgdir}${site_packages}"
+    cp -r src/wheel "${pkgdir}${site_packages}/"
+
+
+}

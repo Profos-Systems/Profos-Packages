@@ -1,0 +1,29 @@
+pkgname=make-ca
+pkgver=1.16.1
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz')
+md5sums=('bf9cea2d24fc5344d4951b49f275c595')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+    install -vdm755 "${pkgdir}"/etc/ssl/local
+
+    mkdir -pv "${pkgdir}"/etc/cron.weekly/
+
+    cat > "${pkgdir}"/etc/cron.weekly/update-pki.sh << "EOF" &&
+#!/bin/bash
+/usr/sbin/make-ca -g
+EOF
+chmod 754 "${pkgdir}"/etc/cron.weekly/update-pki.sh
+}

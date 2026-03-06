@@ -1,0 +1,57 @@
+pkgname=systemd
+pkgver=257.8
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/systemd/systemd/archive/v257.8/systemd-257.8.tar.gz'
+	'https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-257.8.tar.xz')
+md5sums=('25fe5d328e22641254761f1baa74cee0'
+	'a44063e2ec0cf4adfd2ed5c9e9e095c5')
+groups=('base')
+install=post_install.sh
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    sed -e 's/GROUP="render"/GROUP="video"/' \
+    -e 's/GROUP="sgx", //'               \
+    -i rules.d/50-udev-default.rules.in
+
+    mkdir -pv build
+    cd build
+
+    meson setup .. \
+	    --prefix=/usr \
+	    --buildtype=release     \
+            -D default-dnssec=no    \
+            -D firstboot=false      \
+            -D install-tests=false  \
+            -D ldconfig=false       \
+            -D sysusers=false       \
+            -D rpmmacrosdir=no      \
+            -D homed=disabled       \
+            -D userdb=false         \
+            -D man=disabled         \
+            -D mode=release         \
+            -D pamconfdir=no        \
+            -D dev-kvm-mode=0660    \
+            -D nobody-group=nogroup \
+            -D sysupdate=disabled   \
+            -D ukify=disabled       \
+            -D docdir=/usr/share/doc/systemd-257.8
+
+    ninja
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}/build"
+
+    DESTDIR="${pkgdir}" ninja install
+
+    cd "${srcdir}"/systemd-man-pages-257.8
+
+    mkdir -pv "${pkgdir}"/usr/share/man
+
+    cp -r * "${pkgdir}"/usr/share/man/
+
+}

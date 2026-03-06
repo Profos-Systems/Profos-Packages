@@ -1,0 +1,36 @@
+pkgname=mpfr
+pkgver=4.2.2
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.xz')
+md5sums=('7c32c39b8b6e3ae85f25156228156061')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --disable-static \
+	    --enable-thread-safe \
+	    --docdir=/usr/share/doc/mpfr-4.2.2
+
+    make -j$(nproc)
+    make html
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    make DESTDIR="${pkgdir}" install-html
+}

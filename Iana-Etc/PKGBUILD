@@ -1,0 +1,23 @@
+pkgname=iana-etc
+pkgver=20250807
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/Mic92/iana-etc/releases/download/20250807/iana-etc-20250807.tar.gz')
+md5sums=('de0a909103d4ff59d1424c5ec7ac9e4a')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    mkdir "${pkgdir}/etc"
+
+    cp services protocols "${pkgdir}/etc"
+
+}

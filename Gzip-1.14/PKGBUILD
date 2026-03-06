@@ -1,0 +1,31 @@
+pkgname=gzip
+pkgver=1.14
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz')
+md5sums=('4bf5a10f287501ee8e8ebe00ef62b2c2')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

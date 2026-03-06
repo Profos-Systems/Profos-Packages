@@ -1,0 +1,29 @@
+pkgname=kmod
+pkgver=34.2
+pkgrel=1
+arch=('x86_64')
+source=('https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz')
+md5sums=('36f2cc483745e81ede3406fa55e1065a')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    mkdir -pv build
+    cd build
+
+    meson setup --prefix=/usr \
+	    --buildtype=release \
+	    -D manpages=false
+
+    ninja
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}/build"
+
+    DESTDIR="${pkgdir}" ninja install
+
+}

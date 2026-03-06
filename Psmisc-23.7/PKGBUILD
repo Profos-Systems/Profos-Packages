@@ -1,0 +1,31 @@
+pkgname=psmisc
+pkgver=23.7
+pkgrel=1
+arch=('x86_64')
+source=('https://sourceforge.net/projects/psmisc/files/psmisc/psmisc-23.7.tar.xz')
+md5sums=('53eae841735189a896d614cba440eb10')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

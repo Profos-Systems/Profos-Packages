@@ -1,0 +1,5 @@
+post_install(){
+
+	/usr/sbin/make-ca -g
+
+}

@@ -1,0 +1,38 @@
+pkgname=openssl
+pkgver=3.6.1
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/openssl/openssl/releases/download/openssl-3.6.1/openssl-3.6.1.tar.gz')
+sha256sums=('b1bfedcd5b289ff22aee87c9d600f515767ebf45f77168cb6d64f231f518a82e')
+groups=('base')
+
+build(){
+
+	export CFLAGS="-O2"
+    export CXXFLAGS="-O2"
+	LDFLAGS=""
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+	
+	export PERL5LIB="${PROFOS}/usr/lib/perl5/5.42.0/"
+	export CC="gcc"
+
+    ./Configure \
+		--release \
+		-L$PROFOS/usr/lib \
+		-I$PROFOS/usr/include \
+		--cross-compile-prefix=$PROFOS/usr/bin/ \
+		--prefix=/usr \
+		--openssldir=/etc \
+		--libdir=/usr/lib
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

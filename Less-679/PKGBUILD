@@ -1,0 +1,32 @@
+pkgname=less
+pkgver=679
+pkgrel=1
+arch=('x86_64')
+source=('https://www.greenwoodsoftware.com/less/less-679.tar.gz')
+md5sums=('0386dc14f6a081a94dfb4c2413864eed')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --sysconfdir=/etc
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

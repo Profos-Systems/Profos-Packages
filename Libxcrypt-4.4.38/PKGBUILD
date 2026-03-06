@@ -1,0 +1,36 @@
+pkgname=libxcrypt
+pkgver=4.4.38
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/besser82/libxcrypt/releases/download/v4.4.38/libxcrypt-4.4.38.tar.xz')
+md5sums=('1796a5d20098e9dd9e3f576803c83000')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --enable-hashes=strong,glibc \
+	    --enable-obsolete-api=no \
+	    --disable-static \
+	    --disable-failure-tokens
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

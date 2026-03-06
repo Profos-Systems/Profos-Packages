@@ -1,0 +1,31 @@
+pkgname=groff
+pkgver=1.23.0
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/groff/groff-1.23.0.tar.gz')
+md5sums=('5e4f40315a22bb8a158748e7d5094c7d')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    PAGE=letter ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

@@ -1,0 +1,32 @@
+pkgname=libtool
+pkgver=2.5.4
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/libtool/libtool-2.5.4.tar.xz')
+md5sums=('22e0a29df8af5fdde276ea3a7d351d30')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    rm -fv "${pkgdir}"/usr/lib/libltdl.a
+}

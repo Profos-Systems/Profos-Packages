@@ -1,0 +1,31 @@
+pkgname=diffutils
+pkgver=3.12
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz')
+md5sums=('d1b18b20868fb561f77861cd90b05de4')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

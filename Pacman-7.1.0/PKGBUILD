@@ -1,0 +1,30 @@
+pkgname=pacman
+pkgver=7.1.0
+pkgrel=1
+arch=('x86_64')
+source=('https://gitlab.archlinux.org/pacman/pacman/-/archive/v7.1.0/pacman-v7.1.0.tar.gz')
+md5sums=('1a795e083b120b21af088ab562aad7f4')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-v${pkgver}"
+
+    meson setup build \
+	    --prefix=/usr \
+	    -Dcurl=disabled \
+	    -Dcrypto=openssl \
+	    -Dbuildstatic=false 
+
+    ninja -C build
+
+    
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-v${pkgver}/build"
+
+    DESTDIR="${pkgdir}" ninja install
+
+}

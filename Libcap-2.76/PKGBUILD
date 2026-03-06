@@ -1,0 +1,32 @@
+pkgname=libcap
+pkgver=2.76
+pkgrel=1
+arch=('x86_64')
+source=('https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.76.tar.xz')
+md5sums=('449ade7d620b5c4eeb15a632fbaa4f74')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    sed -i '/install -m.*STA/d' libcap/Makefile
+
+    make -j$(nproc) prefix=/usr lib=lib
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make test
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make prefix=/usr lib=lib DESTDIR="${pkgdir}" install
+
+}

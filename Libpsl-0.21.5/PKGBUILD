@@ -1,0 +1,26 @@
+pkgname=libpsl
+pkgver=0.21.5
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz')
+md5sums=('870a798ee9860b6e77896548428dba7b')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    mkdir -v build && cd build
+
+    meson setup --prefix=/usr --buildtype=release
+
+    ninja
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}/build"
+
+    DESTDIR="${pkgdir}" ninja install
+
+}

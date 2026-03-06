@@ -1,0 +1,27 @@
+pkgname=libtasn1
+pkgver=4.20.0
+pkgrel=1
+arch=('x86_64')
+source=('https://ftpmirror.gnu.org/libtasn1/libtasn1-4.20.0.tar.gz')
+md5sums=('930f71d788cf37505a0327c1b84741be')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --disable-static
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    DESTDIR="${pkgdir}" make -C doc/reference install-data-local
+
+}

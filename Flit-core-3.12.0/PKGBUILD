@@ -1,0 +1,25 @@
+pkgname=python-flit-core
+pkgver=3.12.0
+pkgrel=1
+arch=('x86_64')
+source=('https://pypi.org/packages/source/f/flit-core/flit_core-3.12.0.tar.gz')
+md5sums=('c538415c1f27bd69cbbbf3cdd5135d39')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/flit_core-${pkgver}"
+
+    python3 -m flit_core.wheel
+
+}
+
+package(){
+
+    cd "${srcdir}/flit_core-${pkgver}"
+
+    local site_packages=$(python3 -c "import site; print(site.getsitepackages()[0])")
+    install -d "${pkgdir}${site_packages}"
+    cp -r flit_core "${pkgdir}${site_packages}/"
+
+}

@@ -1,0 +1,32 @@
+pkgname=gperf
+pkgver=3.3
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/gperf/gperf-3.3.tar.gz')
+md5sums=('31753b021ea78a21f154bf9eecb8b079')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --docdir=/usr/share/gperf-3.3
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

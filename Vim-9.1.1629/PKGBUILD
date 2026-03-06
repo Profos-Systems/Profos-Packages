@@ -1,0 +1,59 @@
+pkgname=vim
+pkgver=9.1.1629
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/vim/vim/archive/v9.1.1629/vim-9.1.1629.tar.gz')
+md5sums=('4f856c3233c1c4570bc17572e4f9e8e4')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+	echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+	cd "${pkgdir}"
+
+	ln -sv vim usr/bin/vi
+	for L in  usr/share/man/{,*/}man1/vim.1; do
+    	ln -sv vim.1 $(dirname $L)/vi.1
+	done
+
+	mkdir -p usr/share/doc/vim-9.1.1629
+	
+	ln -sv ../vim/vim91/doc usr/share/doc/vim-9.1.1629	
+
+	mkdir -p etc
+
+	touch etc/vimrc
+
+	cat > etc/vimrc << "EOF"
+	" Begin /etc/vimrc
+
+	" Ensure defaults are set before customizing settings, not after
+	source $VIMRUNTIME/defaults.vim
+	let skip_defaults_vim=1
+
+	set nocompatible
+	set backspace=2
+	set mouse=
+	syntax on
+	if (&term == "xterm") || (&term == "putty")
+	  set background=dark
+	endif
+
+	" End /etc/vimrc
+EOF
+
+}

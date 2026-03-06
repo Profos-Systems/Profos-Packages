@@ -1,0 +1,39 @@
+pkgname=fakeroot
+pkgver=1.37.2
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.debian.org/debian/pool/main/f/fakeroot/fakeroot_1.37.2.orig.tar.gz')
+sha1sums=('1a721c2b4093a4e83dc091dc41a028f19340c1b3')
+groups=('base')
+
+prepare(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    autoreconf -fi
+
+}
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --libdir=/usr/lib/libfakeroot \
+	    --disable-static \
+	    --with-ipc=sysv
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    install -dm0755 "${pkgdir}/usr/lib/ld.so.conf.d/"
+    echo '/usr/lib/libfakeroot' > "${pkgdir}/usr/lib/ld.so.conf.d/fakeroot.conf"
+
+
+}

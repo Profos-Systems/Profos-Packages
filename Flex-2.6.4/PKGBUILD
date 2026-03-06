@@ -1,0 +1,37 @@
+pkgname=flex
+pkgver=2.6.4
+pkgrel=1
+arch=('x86_64')
+source=('https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz')
+md5sums=('2882e3179748cc9f9c23ec593d6adc8d')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --docdir=/usr/share/doc/flex-2.6.4 \
+	    --disable-static
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    ln -sv flex   "${pkgdir}"/usr/bin/lex
+    ln -sv flex.1 "${pkgdir}"/usr/share/man/man1/lex.1
+
+}

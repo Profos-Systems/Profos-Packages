@@ -1,0 +1,42 @@
+pkgname=ncurses
+pkgver=6.5
+pkgrel=1
+arch=('x86_64')
+source=('https://invisible-mirror.net/archives/ncurses/current/ncurses-6.5-20250809.tgz')
+md5sums=('679987405412f970561cc85e1e6428a2')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}-20250809"
+
+    ./configure --prefix=/usr \
+	    --mandir=/usr/share/man \
+	    --with-shared \
+	    --without-debug \
+	    --without-normal \
+	    --with-cxx-shared \
+	    --enable-pc-files \
+	    --with-pkg-config-libdir=/usr/lib/pkgconfig
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}-20250809"
+
+    make DESTDIR="${pkgdir}" install
+
+    sed -e 's/^#if.*XOPEN.*$/#if 1/' \
+    -i "${pkgdir}"/usr/include/curses.h
+
+    for lib in ncurses form panel menu ; do
+    	ln -sfv lib${lib}w.so "${pkgdir}"/usr/lib/lib${lib}.so
+    	ln -sfv ${lib}w.pc    "${pkgdir}"/usr/lib/pkgconfig/${lib}.pc
+    done
+
+    mkdir -pv "${pkgdir}"/usr/share/doc/ncurses-6.5-20250809
+
+    cp -v -R doc -T "${pkgdir}"/usr/share/doc/ncurses-6.5-20250809
+}

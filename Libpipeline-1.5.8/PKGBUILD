@@ -1,0 +1,24 @@
+pkgname=libpipeline
+pkgver=1.5.8
+pkgrel=1
+arch=('x86_64')
+source=('https://download.savannah.gnu.org/releases/libpipeline/libpipeline-1.5.8.tar.gz')
+md5sums=('17ac6969b2015386bcb5d278a08a40b5')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

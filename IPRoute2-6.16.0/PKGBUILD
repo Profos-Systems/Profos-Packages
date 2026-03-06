@@ -1,0 +1,26 @@
+pkgname=iproute2
+pkgver=6.16.0
+pkgrel=1
+arch=('x86_64')
+source=('https://www.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.16.0.tar.xz')
+md5sums=('80e1f91bf59d572acc15d5c6eb4f3e7c')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    sed -i /ARPD/d Makefile
+    rm -fv man/man8/arpd.8
+
+    make -j$(nproc) NETNS_RUN_DIR=/run/netns
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" SBINDIR=/usr/sbin install
+    install -vDm644 COPYING README* -t "${pkgdir}"/usr/share/doc/iproute2-6.16.0
+
+}

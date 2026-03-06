@@ -1,0 +1,36 @@
+pkgname=procps-ng
+pkgver=4.0.5
+pkgrel=1
+arch=('x86_64')
+source=('https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.5.tar.xz')
+md5sums=('90803e64f51f192f3325d25c3335d057')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr \
+	    --docdir=/usr/share/doc/procps-ng-4.0.5 \
+	    --disable-static \
+	    --disable-kill \
+	    --enable-watch8bit \
+	    --with-systemd
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

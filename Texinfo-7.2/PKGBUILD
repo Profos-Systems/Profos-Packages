@@ -1,0 +1,35 @@
+pkgname=texinfo
+pkgver=7.2
+pkgrel=1
+arch=('x86_64')
+source=('https://ftp.gnu.org/gnu/texinfo/texinfo-7.2.tar.xz')
+md5sums=('11939a7624572814912a18e76c8d8972')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    sed 's/! $output_file eq/$output_file ne/' -i tp/Texinfo/Convert/*.pm
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+    make TEXMF=/usr/share/texmf DESTDIR="${pkgdir}" install-tex
+
+}

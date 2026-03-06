@@ -1,0 +1,32 @@
+pkgname=file
+pkgver=5.46
+pkgrel=2
+arch=('x86_64')
+source=('https://astron.com/pub/file/file-5.46.tar.gz')
+md5sums=('459da2d4b534801e2e2861611d823864')
+groups=('base')
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+check(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make check
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}

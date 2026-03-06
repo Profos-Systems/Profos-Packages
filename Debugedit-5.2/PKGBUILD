@@ -1,0 +1,32 @@
+pkgname=debugedit
+pkgver=5.2
+pkgrel=1
+arch=('x86_64')
+source=('https://sourceware.org/ftp/debugedit/5.2/debugedit-5.2.tar.xz')
+md5sums=('203f134fff592d80c413ed74b087b5c6')
+groups=('base')
+
+prepare(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    autoreconf -fiv
+
+}
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    ./configure --prefix=/usr
+
+    make -j$(nproc)
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+
+}
