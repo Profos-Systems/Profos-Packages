@@ -1,0 +1,60 @@
+pkgname=linux
+pkgver=6.18.10
+pkgrel=1
+arch=('x86_64')
+source=('https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.18.10.tar.xz'
+	'Profos-Kernel-Config')
+md5sums=('660e706a43f634b1fcd911f8839d2f61'
+	'605bf156d52bf9477d8bb056de130e9b')
+groups=('base')
+
+prepare(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make mrproper
+
+    cp "${srcdir}"/Profos-Kernel-Config .config
+}
+
+build(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make -j$(nproc)
+
+    make -j$(nproc) headers
+
+}
+
+package(){
+
+    cd "${srcdir}/${pkgname}-${pkgver}"
+
+    make INSTALL_MOD_PATH="${pkgdir}"/usr modules_install
+
+    find usr/include -type f ! -name '*.h' -delete
+
+    cp -rv usr/include "${pkgdir}"/usr
+
+    mkdir -pv "${pkgdir}"/boot
+
+    cp -iv arch/x86_64/boot/bzImage "${pkgdir}"/boot/vmlinuz-6-18-10-profos-2.0-systemd
+    cp -iv System.map "${pkgdir}"/boot/System.map-6.18.10
+    cp -iv .config "${pkgdir}"/boot/config-6.18.10
+
+    mkdir -pv "${pkgdir}"/usr/share/doc/linux-6.18.10
+
+    cp -r Documentation "${pkgdir}"/usr/share/doc/linux-6.18.10
+
+    install -v -m755 -d "${pkgdir}"/etc/modprobe.d
+    cat > "${pkgdir}"/etc/modprobe.d/usb.conf << "EOF"
+# Begin /etc/modprobe.d/usb.conf
+
+install ohci_hcd /sbin/modprobe ehci_hcd ; /sbin/modprobe -i ohci_hcd ; true
+install uhci_hcd /sbin/modprobe ehci_hcd ; /sbin/modprobe -i uhci_hcd ; true
+
+# End /etc/modprobe.d/usb.conf
+EOF
+
+}
